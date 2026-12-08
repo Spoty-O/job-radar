@@ -15,6 +15,12 @@ const envSchema = z.object({
   BOT_TOKEN: z.string().trim().min(1, 'must not be empty'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgresql:// URL' }),
   SEARCH_QUERIES: commaSeparated.prefault('Junior Software Engineer,Junior Developer'),
+  KEYWORDS: commaSeparated.prefault(
+    'software,developer,entwickler,programmer,backend,frontend,fullstack,full stack,web,devops',
+  ),
+  EXCLUDE_KEYWORDS: commaSeparated.prefault('senior,lead,principal,staff,head,manager,architect'),
+  JOB_LANGUAGES: commaSeparated.pipe(z.array(z.enum(['de', 'en']))).prefault('en'),
+  COLLECT_INTERVAL_MINUTES: z.coerce.number().int().min(5).max(1440).default(60),
 });
 
 export type Config = z.infer<typeof envSchema>;

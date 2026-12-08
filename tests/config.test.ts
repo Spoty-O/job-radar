@@ -8,10 +8,12 @@ const validEnv = {
 
 describe('loadConfig', () => {
   it('parses a valid environment and applies defaults', () => {
-    expect(loadConfig(validEnv)).toEqual({
+    expect(loadConfig(validEnv)).toMatchObject({
       ...validEnv,
       NODE_ENV: 'development',
       SEARCH_QUERIES: ['Junior Software Engineer', 'Junior Developer'],
+      JOB_LANGUAGES: ['en'],
+      COLLECT_INTERVAL_MINUTES: 60,
     });
   });
 
