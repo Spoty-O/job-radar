@@ -13,13 +13,15 @@ export interface CollectResult {
 export interface CollectOptions {
   /** Pause between description requests, to be polite to a public API. */
   delayMs?: number;
+  /** Stops the run between two jobs. */
+  signal?: AbortSignal;
 }
 
 export async function collectJobs(
   source: JobSource,
   store: JobStore,
   queries: string[],
-  { delayMs = 200 }: CollectOptions = {},
+  { delayMs = 200, signal }: CollectOptions = {},
 ): Promise<CollectResult> {
   const result: CollectResult = { found: 0, saved: 0, failed: 0 };
   const listings: JobListing[] = [];
@@ -38,6 +40,7 @@ export async function collectJobs(
 
   // Descriptions cost one request each, so they are loaded only for jobs we have not seen.
   for (const listing of await store.filterNew(unique)) {
+    if (signal?.aborted) break;
     try {
       const description = await source.fetchDescription(listing);
       const saved = await store.save({

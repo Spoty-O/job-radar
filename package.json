@@ -36,6 +36,7 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
+    "grammy": "^1.48.0",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   }
