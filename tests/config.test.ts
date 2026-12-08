@@ -8,7 +8,16 @@ const validEnv = {
 
 describe('loadConfig', () => {
   it('parses a valid environment and applies defaults', () => {
-    expect(loadConfig(validEnv)).toEqual({ ...validEnv, NODE_ENV: 'development' });
+    expect(loadConfig(validEnv)).toEqual({
+      ...validEnv,
+      NODE_ENV: 'development',
+      SEARCH_QUERIES: ['Junior Software Engineer', 'Junior Developer'],
+    });
+  });
+
+  it('splits comma-separated search queries', () => {
+    const config = loadConfig({ ...validEnv, SEARCH_QUERIES: ' Node.js , ,TypeScript' });
+    expect(config.SEARCH_QUERIES).toEqual(['Node.js', 'TypeScript']);
   });
 
   it('reports every invalid variable at once', () => {

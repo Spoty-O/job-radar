@@ -18,7 +18,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "collect": "tsx --env-file=.env src/collect.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
