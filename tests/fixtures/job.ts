@@ -5,6 +5,8 @@ export const filter: JobFilter = {
   keywords: ['developer', 'full stack'],
   excludeKeywords: ['senior', 'lead'],
   languages: ['en'],
+  stackKeywords: ['typescript', 'react', 'node.js'],
+  otherStackKeywords: ['java', 'python'],
 };
 
 export function job(overrides: Partial<Job> = {}): Job {
@@ -13,7 +15,7 @@ export function job(overrides: Partial<Job> = {}): Job {
     title: 'Junior Developer',
     company: 'Example GmbH',
     city: 'Berlin',
-    description: null,
+    description: 'We build our product with TypeScript.',
     url: 'https://jobs.example/1',
     source: 'test',
     language: 'en',

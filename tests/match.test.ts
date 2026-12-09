@@ -22,3 +22,19 @@ it.each([
 ])('keyword %s in "%s": %s', (keyword, title, expected) => {
   expect(matchesFilter(job({ title }), { ...filter, keywords: [keyword] })).toBe(expected);
 });
+
+it.each([
+  ['TypeScript in the title', { title: 'Junior TypeScript Developer', description: null }, true],
+  [
+    'stack in the description',
+    { title: 'Junior Developer', description: 'React and Node.js' },
+    true,
+  ],
+  ['no stack anywhere', { title: 'Junior Developer', description: 'Perl and COBOL' }, false],
+  ['no description', { title: 'Junior Developer', description: null }, false],
+  ['other stack in the title', { title: 'Java Developer', description: 'Some React' }, false],
+  ['both stacks in the title', { title: 'Python / TypeScript Developer', description: null }, true],
+  ['JavaScript is not Java', { title: 'JavaScript Developer', description: 'TypeScript' }, true],
+])('stack: %s', (_name, overrides, expected) => {
+  expect(matchesFilter(job(overrides), filter)).toBe(expected);
+});

@@ -15,34 +15,58 @@ export interface CollectOptions {
   delayMs?: number;
   /** Stops the run between two jobs. */
   signal?: AbortSignal;
+  /**
+   * Jobs that fail this check are neither loaded nor stored. Company boards and feeds return
+   * every job of a company, so without it the table fills up with sales and finance ads.
+   */
+  relevant?: (listing: JobListing) => boolean;
 }
 
 export async function collectJobs(
-  source: JobSource,
+  sources: JobSource[],
   store: JobStore,
   queries: string[],
-  { delayMs = 200, signal }: CollectOptions = {},
+  { delayMs = 200, signal, relevant = () => true }: CollectOptions = {},
 ): Promise<CollectResult> {
   const result: CollectResult = { found: 0, saved: 0, failed: 0 };
   const listings: JobListing[] = [];
+  // Several instances share one listing.source name, so the instance is remembered per listing.
+  const sourceOf = new Map<JobListing, JobSource>();
 
-  for (const query of queries) {
-    try {
-      listings.push(...(await source.search(query)));
-    } catch (error) {
-      result.failed++;
-      console.error(`[${source.name}] search "${query}" failed:`, error);
+  for (const source of sources) {
+    const requests =
+      'search' in source
+        ? queries.map((query) => ({ label: `search "${query}"`, load: () => source.search(query) }))
+        : [{ label: 'list', load: () => source.list() }];
+
+    for (const { label, load } of requests) {
+      if (signal?.aborted) break;
+      try {
+        for (const listing of (await load()).filter(relevant)) {
+          listings.push(listing);
+          sourceOf.set(listing, source);
+        }
+      } catch (error) {
+        result.failed++;
+        console.error(`[${source.name}] ${label} failed:`, error);
+      }
     }
   }
 
   const unique = dedupeListings(listings);
   result.found = unique.length;
 
-  // Descriptions cost one request each, so they are loaded only for jobs we have not seen.
+  // Descriptions may cost one request each, so they are loaded only for jobs we have not seen.
   for (const listing of await store.filterNew(unique)) {
     if (signal?.aborted) break;
+    const source = sourceOf.get(listing);
+    let requested = false;
     try {
-      const description = await source.fetchDescription(listing);
+      let description = listing.description ?? null;
+      if (listing.description === undefined && source?.fetchDescription) {
+        requested = true;
+        description = await source.fetchDescription(listing);
+      }
       const saved = await store.save({
         title: listing.title,
         company: listing.company,
@@ -58,9 +82,9 @@ export async function collectJobs(
     } catch (error) {
       // Not saved, so the next run tries this job again.
       result.failed++;
-      console.error(`[${source.name}] job ${listing.externalId} failed:`, error);
+      console.error(`[${source?.name ?? listing.source}] job ${listing.externalId} failed:`, error);
     }
-    await sleep(delayMs);
+    if (requested) await sleep(delayMs);
   }
 
   return result;

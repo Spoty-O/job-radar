@@ -4,21 +4,18 @@ import { errorMessage } from './bot/errors.js';
 import { notifySubscribers } from './bot/notifier.js';
 import { SubscriptionRepository } from './bot/subscriptions.js';
 import { collectJobs } from './collector.js';
-import { loadConfig, type Config } from './config.js';
+import { jobFilter, loadConfig, type Config } from './config.js';
 import { createDb } from './db/client.js';
 import { JobRepository } from './jobs/repository.js';
-import { ArbeitsagenturSource } from './sources/arbeitsagentur/client.js';
+import { matchesTitle } from './jobs/match.js';
+import { createSources } from './sources/index.js';
 
 async function main(config: Config): Promise<void> {
   const { db, pool } = createDb(config.DATABASE_URL);
   const subscriptions = new SubscriptionRepository(db);
   const jobStore = new JobRepository(db);
-  const source = new ArbeitsagenturSource();
-  const filter = {
-    keywords: config.KEYWORDS,
-    excludeKeywords: config.EXCLUDE_KEYWORDS,
-    languages: config.JOB_LANGUAGES,
-  };
+  const sources = createSources(config);
+  const filter = jobFilter(config);
   const bot = createBot(config.BOT_TOKEN, subscriptions, filter);
 
   const shutdown = new AbortController();
@@ -36,7 +33,10 @@ async function main(config: Config): Promise<void> {
   const collectLoop = async () => {
     while (!signal.aborted) {
       try {
-        const result = await collectJobs(source, jobStore, config.SEARCH_QUERIES, { signal });
+        const result = await collectJobs(sources, jobStore, config.SEARCH_QUERIES, {
+          signal,
+          relevant: (listing) => matchesTitle(listing.title, filter),
+        });
         const sent = await notifySubscribers(
           subscriptions,
           (chatId, html) => bot.api.sendMessage(chatId, html, MESSAGE_OPTIONS),

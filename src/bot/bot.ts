@@ -22,7 +22,7 @@ export function createBot(
   bot.command('start', async (ctx) => {
     await subscriptions.subscribe(ctx.chat.id);
     await ctx.reply(
-      'Hi! I look for junior software jobs in Germany and will message you when new ones appear.\n\n' +
+      'Hi! I look for junior TypeScript jobs (Node.js, React, Angular, Vue) in Germany and will message you when new ones appear.\n\n' +
         `/latest shows the ${LATEST_COUNT} most recent matches.\n` +
         'To unsubscribe, just block the bot.',
     );

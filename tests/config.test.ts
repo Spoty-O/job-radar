@@ -11,15 +11,24 @@ describe('loadConfig', () => {
     expect(loadConfig(validEnv)).toMatchObject({
       ...validEnv,
       NODE_ENV: 'development',
-      SEARCH_QUERIES: ['Junior Software Engineer', 'Junior Developer'],
+      SOURCES: ['arbeitsagentur', 'arbeitnow', 'himalayas', 'greenhouse', 'ashby'],
       JOB_LANGUAGES: ['en'],
       COLLECT_INTERVAL_MINUTES: 60,
     });
+    expect(loadConfig(validEnv).SEARCH_QUERIES).toContain('TypeScript');
+    expect(loadConfig(validEnv).STACK_KEYWORDS).toContain('typescript');
   });
 
   it('splits comma-separated search queries', () => {
     const config = loadConfig({ ...validEnv, SEARCH_QUERIES: ' Node.js , ,TypeScript' });
     expect(config.SEARCH_QUERIES).toEqual(['Node.js', 'TypeScript']);
+  });
+
+  it('allows empty company board lists but rejects unknown sources', () => {
+    const config = loadConfig({ ...validEnv, GREENHOUSE_BOARDS: '', SOURCES: 'greenhouse, ashby' });
+    expect(config.GREENHOUSE_BOARDS).toEqual([]);
+    expect(config.SOURCES).toEqual(['greenhouse', 'ashby']);
+    expect(() => loadConfig({ ...validEnv, SOURCES: 'linkedin' })).toThrow(/SOURCES/);
   });
 
   it('reports every invalid variable at once', () => {

@@ -1,5 +1,5 @@
 import { cleanText } from '../../jobs/text.js';
-import type { JobListing, JobSource } from '../job-source.js';
+import type { JobListing, SearchSource } from '../job-source.js';
 import { normalizeSearchItem, SOURCE_NAME } from './normalize.js';
 import { jobDetailsSchema, searchResponseSchema } from './schemas.js';
 
@@ -16,7 +16,7 @@ export interface ArbeitsagenturOptions {
   maxPages?: number;
 }
 
-export class ArbeitsagenturSource implements JobSource {
+export class ArbeitsagenturSource implements SearchSource {
   readonly name = SOURCE_NAME;
   readonly #fetch: typeof fetch;
   readonly #publishedWithinDays: number;
